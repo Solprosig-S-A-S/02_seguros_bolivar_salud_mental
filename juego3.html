@@ -731,6 +731,21 @@
       border: 1px solid #2A9D8F;
       color: #6EE7B7;
     }
+    .station-feedback-inline.warning {
+      background: rgba(230, 57, 70, 0.22);
+      border: 1px solid #E63946;
+      color: #FCA5A5;
+    }
+    .touch-step-card.trap-error {
+      background: rgba(230, 57, 70, 0.22);
+      border-color: #E63946;
+      color: #FCA5A5;
+    }
+    .touch-step-card.trap-error .step-check-dot {
+      background: #E63946;
+      border-color: #E63946;
+      color: #FFF;
+    }
     @keyframes inlinePop {
       0% { opacity: 0; transform: translateY(4px); }
       100% { opacity: 1; transform: translateY(0); }
@@ -4271,81 +4286,149 @@
           zone.innerHTML = '';
 
           if (stationNum === 1) {
-            if (this.workRoute === 'administrative') {
-              // Estación 1 Administrativa: Pausa activa e hidratación frente a fatiga visual
-              var btn = document.createElement('button');
-              btn.className = 'action-btn-primary';
-              btn.innerHTML = [
-                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>',
-                '<span>Tomar agua y hacer pausa activa</span>'
-              ].join('');
+            var grid1 = document.createElement('div');
+            grid1.className = 'touch-checklist-grid';
 
-              btn.addEventListener('click', function () {
+            if (this.workRoute === 'administrative') {
+              // Estación 1 Administrativa: 1 acción real + 2 trampas tentadoras
+              var adminOpt1 = [
+                {
+                  id: 'trapCoffee',
+                  trap: true,
+                  text: 'Tomar otro café cargado sin apartar la vista del monitor para cerrar los correos pendientes',
+                  warn: 'Trampa: la cafeína frente a la pantalla mantiene la tensión ocular y el cortisol alto. Tu cerebro necesita una pausa real.'
+                },
+                {
+                  id: 'realBreak',
+                  trap: false,
+                  text: 'Apartar la vista de la pantalla, hidratarte con agua y hacer una pausa activa breve'
+                },
+                {
+                  id: 'trapDim',
+                  trap: true,
+                  text: 'Bajar el brillo del monitor y seguir respondiendo mensajes en silencio unos minutos más',
+                  warn: 'Trampa: bajar el brillo no detiene la saturación mental ni relaja el enfoque. Necesitas desconectar unos minutos.'
+                }
+              ];
+
+              adminOpt1.forEach(function (opt) {
+                var card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'touch-step-card';
+                card.innerHTML = [
+                  '<div class="step-check-dot"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"></polyline></svg></div>',
+                  '<span class="step-text-title">' + opt.text + '</span>'
+                ].join('');
+
+                card.addEventListener('click', function () {
+                  if (!self.stationActive) return;
+                  if (opt.trap) {
+                    card.classList.add('trap-error');
+                    SoundEngine.playTone(190, 'sawtooth', 0.14, 0.14);
+                    self.showTrapFeedback(opt.warn);
+                    return;
+                  }
+                  self.stationActive = false;
+                  card.classList.add('completed');
+                  grid1.style.pointerEvents = 'none';
+
+                  var fo = document.getElementById('visualFatigueOverlay');
+                  if (fo) fo.className = 'visual-fatigue-overlay';
+
+                  if (Santuario3DEngine.officePhone) Santuario3DEngine.officePhone.material.color.setHex(0x38BDF8);
+                  if (Santuario3DEngine.officeTasks) {
+                    Santuario3DEngine.officeTasks.forEach(function (task) { task.material.color.setHex(0x10B981); });
+                  }
+                  Santuario3DEngine.setOfficeMessage('PAUSA COMPLETADA', 'Agudeza visual restablecida al 100%');
+
+                  SoundEngine.playTone(520, 'sine', 0.15, 0.2);
+                  setTimeout(function () { SoundEngine.playSuccess(); }, 150);
+
+                  self.score += data.scoreAdd;
+                  self.vitalBattery = data.batteryTarget;
+                  self.updateBatteryMeter();
+                  ScormAPI.setScore(self.score);
+
+                  self.showInlineFeedback('¡Pausa activa completada! El enfoque visual se ha restablecido al 100%.');
+
+                  setTimeout(function () {
+                    self.showFeedback(data.feedback);
+                  }, 1800);
+                });
+
+                grid1.appendChild(card);
+              });
+              zone.appendChild(grid1);
+            } else {
+              // Estación 1 Operativa: 1 acción real + 2 trampas tentadoras
+              var completeStation1 = function () {
                 if (!self.stationActive) return;
                 self.stationActive = false;
-                btn.style.pointerEvents = 'none';
+                grid1.style.pointerEvents = 'none';
 
-                // Disipar la fatiga visual de la pantalla
-                var fo = document.getElementById('visualFatigueOverlay');
-                if (fo) fo.className = 'visual-fatigue-overlay';
+                Santuario3DEngine.walkPlayerToCooler(function () {
+                  Santuario3DEngine.drinkWaterStation1();
+                  self.score += data.scoreAdd;
+                  self.vitalBattery = data.batteryTarget;
+                  self.updateBatteryMeter();
+                  ScormAPI.setScore(self.score);
 
-                // En 3D: calmar teléfono y notas post-it
-                if (Santuario3DEngine.officePhone) Santuario3DEngine.officePhone.material.color.setHex(0x38BDF8);
-                if (Santuario3DEngine.officeTasks) {
-                  Santuario3DEngine.officeTasks.forEach(function (task) { task.material.color.setHex(0x10B981); });
+                  self.showInlineFeedback('¡Pausa de hidratación completada! El enfoque visual se ha restablecido al 100%.');
+
+                  setTimeout(function () {
+                    self.showFeedback(data.feedback);
+                  }, 1800);
+                });
+              };
+
+              var obraOpt1 = [
+                {
+                  id: 'trapEnergy',
+                  trap: true,
+                  text: 'Tomar una bebida energizante fría aquí mismo bajo el sol para no perder el ritmo del vaciado',
+                  warn: 'Trampa: el energizante bajo sol intenso acelera el pulso y aumenta la deshidratación sin restaurar tus reflejos.'
+                },
+                {
+                  id: 'realWater',
+                  trap: false,
+                  text: 'Ir a la caseta de sombra, beber agua y hacer una pausa de recuperación de 5 minutos'
+                },
+                {
+                  id: 'trapSplash',
+                  trap: true,
+                  text: 'Mojarme la cara rápido en el frente y aguantar media hora más hasta el cambio de turno',
+                  warn: 'Trampa: mojarse la cara alivia unos segundos, pero la fatiga térmica sigue nublando tu visión y reflejos.'
                 }
-                Santuario3DEngine.setOfficeMessage('PAUSA COMPLETADA', 'Agudeza visual restablecida al 100%');
+              ];
 
-                SoundEngine.playTone(520, 'sine', 0.15, 0.2);
-                setTimeout(function () { SoundEngine.playSuccess(); }, 150);
+              obraOpt1.forEach(function (opt) {
+                var card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'touch-step-card';
+                card.innerHTML = [
+                  '<div class="step-check-dot"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"></polyline></svg></div>',
+                  '<span class="step-text-title">' + opt.text + '</span>'
+                ].join('');
 
-                self.score += data.scoreAdd;
-                self.vitalBattery = data.batteryTarget;
-                self.updateBatteryMeter();
-                ScormAPI.setScore(self.score);
+                card.addEventListener('click', function () {
+                  if (!self.stationActive) return;
+                  if (opt.trap) {
+                    card.classList.add('trap-error');
+                    SoundEngine.playTone(190, 'sawtooth', 0.14, 0.14);
+                    self.showTrapFeedback(opt.warn);
+                    return;
+                  }
+                  card.classList.add('completed');
+                  completeStation1();
+                });
 
-                self.showInlineFeedback('¡Pausa activa completada! El enfoque visual se ha restablecido al 100%.');
-
-                setTimeout(function () {
-                  self.showFeedback(data.feedback);
-                }, 1800);
+                grid1.appendChild(card);
               });
 
-              zone.appendChild(btn);
-            } else {
-              // Estación 1 Operativa: Mover al trabajador hacia la caseta con el dedo o botón
-              var btn = document.createElement('button');
-              btn.className = 'action-btn-primary';
-              btn.innerHTML = [
-                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>',
-                '<span>Ir a la caseta y beber</span>'
-              ].join('');
-
-            var completeStation1 = function () {
-              if (!self.stationActive) return;
-              self.stationActive = false;
-              btn.style.pointerEvents = 'none';
-
-              Santuario3DEngine.walkPlayerToCooler(function () {
-                Santuario3DEngine.drinkWaterStation1();
-                self.score += data.scoreAdd;
-                self.vitalBattery = data.batteryTarget;
-                self.updateBatteryMeter();
-                ScormAPI.setScore(self.score);
-
-                self.showInlineFeedback('¡Pausa de hidratación completada! El enfoque visual se ha restablecido al 100%.');
-
-                setTimeout(function () {
-                  self.showFeedback(data.feedback);
-                }, 1800);
-              });
-            };
-
-            btn.addEventListener('click', completeStation1);
-            self.onCasetaArrival = completeStation1; // Se dispara automáticamente al caminar con el dedo hasta la caseta
-            zone.appendChild(btn);
+              self.onCasetaArrival = completeStation1;
+              zone.appendChild(grid1);
+            }
           }
-        }
         else if (stationNum === 2) {
             // Estación 2: Biopulso respiratorio guiado 4-7-8 (3 CICLOS) con BOTÓN CIRCULAR
             self.onCasetaArrival = null;
@@ -4601,23 +4684,20 @@
           }
           else if (stationNum === 3) {
             if (this.workRoute === 'administrative') {
-              // Estación 3 Administrativa: Desconexión laboral en oficina (Ley 2460/2025)
+              // Estación 3 Administrativa: Desconexión laboral con 2 trampas tentadoras
               var grid = document.createElement('div');
               grid.className = 'touch-checklist-grid';
 
               var adminSteps = [
-                { id: 'plan', text: '1. Agendar pendientes de mañana', done: false },
-                { id: 'mute', text: '2. Silenciar celular y chats laborales', done: false },
-                { id: 'laptop', text: '3. Cerrar computador portátil', done: false }
+                { id: 'plan', text: 'Agendar pendientes de mañana antes de salir', done: false },
+                { id: 'trapChat', trap: true, text: 'Dejar el chat laboral con sonido "solo por si surge algo urgente"', warn: 'Trampa: dejar el chat activo mantiene tu cerebro en alerta toda la noche y rompe tu desconexión (Ley 2460).' },
+                { id: 'mute', text: 'Silenciar celular y chats laborales', done: false },
+                { id: 'trapHome', trap: true, text: 'Llevar el portátil en la maleta por si alcanzo a adelantar un correo en casa', warn: 'Trampa: llevar trabajo a casa impide el cierre mental de la jornada y favorece el agotamiento.' },
+                { id: 'laptop', text: 'Cerrar computador portátil y terminar el turno', done: false }
               ];
 
+              var adminRealSteps = adminSteps.filter(function (s) { return !s.trap; });
               var adminBusy = false;
-              var adminButtons = [];
-              function refreshAdminButtons() {
-                adminButtons.forEach(function (button, index) {
-                  button.disabled = adminBusy || adminSteps[index].done || (index > 0 && !adminSteps[index - 1].done);
-                });
-              }
 
               adminSteps.forEach(function (st) {
                 var card = document.createElement('button');
@@ -4629,47 +4709,17 @@
                 ].join('');
 
                 card.addEventListener('click', function () {
-                  if (!self.stationActive || st.done || adminBusy || card.disabled) return;
+                  if (!self.stationActive || st.done || adminBusy) return;
+                  if (st.trap) {
+                    card.classList.add('trap-error');
+                    SoundEngine.playTone(190, 'sawtooth', 0.14, 0.14);
+                    self.showTrapFeedback(st.warn);
+                    return;
+                  }
                   adminBusy = true;
-                  refreshAdminButtons();
 
-                  if (st.id === 'plan') {
-                    if (Santuario3DEngine.officeTasks) {
-                      Santuario3DEngine.officeTasks.forEach(function (task) { task.material.color.setHex(0x10B981); });
-                    }
-                    Santuario3DEngine.setOfficeMessage('PLAN CONFIRMADO', 'Pendientes organizados para mañana.');
-                    SoundEngine.playTone(480, 'sine', 0.12, 0.18);
-                    setTimeout(function () {
-                      st.done = true;
-                      adminBusy = false;
-                      card.classList.add('completed');
-                      refreshAdminButtons();
-                      SoundEngine.playSuccess();
-                    }, 400);
-                  } else if (st.id === 'mute') {
-                    if (Santuario3DEngine.officePhone) {
-                      Santuario3DEngine.officePhone.material.color.setHex(0x0F172A);
-                    }
-                    Santuario3DEngine.setOfficeMessage('EN SILENCIO', 'Notificaciones laborales pausadas.');
-                    SoundEngine.playTone(360, 'sine', 0.12, 0.18);
-                    setTimeout(function () {
-                      st.done = true;
-                      adminBusy = false;
-                      card.classList.add('completed');
-                      refreshAdminButtons();
-                      SoundEngine.playSuccess();
-                    }, 400);
-                  } else if (st.id === 'laptop') {
-                    Santuario3DEngine.officeCloseProgress = Math.PI / 2;
-                    Santuario3DEngine.setOfficeMessage('JORNADA CERRADA', 'Computador cerrado. Tiempo personal.');
-                    try { SoundEngine.playLockerLock(); } catch (e) {}
-                    setTimeout(function () {
-                      st.done = true;
-                      adminBusy = false;
-                      card.classList.add('completed');
-                      refreshAdminButtons();
-                      try { SoundEngine.playSuccess(); } catch (e) {}
-
+                  var finishIfAllAdmin = function () {
+                    if (adminRealSteps.every(function (s) { return s.done; })) {
                       self.stationActive = false;
                       self.score += data.scoreAdd;
                       self.vitalBattery = data.batteryTarget;
@@ -4679,34 +4729,66 @@
                       setTimeout(function () {
                         self.showFeedback(data.feedback);
                       }, 1800);
-                    }, 800);
+                    }
+                  };
+
+                  if (st.id === 'plan') {
+                    if (Santuario3DEngine.officeTasks) {
+                      Santuario3DEngine.officeTasks.forEach(function (task) { task.material.color.setHex(0x10B981); });
+                    }
+                    Santuario3DEngine.setOfficeMessage('PLAN CONFIRMADO', 'Pendientes organizados para mañana.');
+                    SoundEngine.playTone(480, 'sine', 0.12, 0.18);
+                    setTimeout(function () {
+                      st.done = true; adminBusy = false;
+                      card.classList.add('completed');
+                      SoundEngine.playSuccess();
+                      finishIfAllAdmin();
+                    }, 400);
+                  } else if (st.id === 'mute') {
+                    if (Santuario3DEngine.officePhone) {
+                      Santuario3DEngine.officePhone.material.color.setHex(0x0F172A);
+                    }
+                    Santuario3DEngine.setOfficeMessage('EN SILENCIO', 'Notificaciones laborales pausadas.');
+                    SoundEngine.playTone(360, 'sine', 0.12, 0.18);
+                    setTimeout(function () {
+                      st.done = true; adminBusy = false;
+                      card.classList.add('completed');
+                      SoundEngine.playSuccess();
+                      finishIfAllAdmin();
+                    }, 400);
+                  } else if (st.id === 'laptop') {
+                    Santuario3DEngine.officeCloseProgress = Math.PI / 2;
+                    Santuario3DEngine.setOfficeMessage('JORNADA CERRADA', 'Computador cerrado. Tiempo personal.');
+                    try { SoundEngine.playLockerLock(); } catch (e) {}
+                    setTimeout(function () {
+                      st.done = true; adminBusy = false;
+                      card.classList.add('completed');
+                      try { SoundEngine.playSuccess(); } catch (e) {}
+                      finishIfAllAdmin();
+                    }, 700);
                   }
                 });
 
-                adminButtons.push(card);
                 grid.appendChild(card);
               });
-              refreshAdminButtons();
               zone.appendChild(grid);
             } else {
-              // Estación 3 Operativa: Checklist interactivo de Desconexión Laboral (Ley 2460/2025)
+              // Estación 3 Operativa: Casillero con 2 trampas tentadoras
               var grid = document.createElement('div');
               grid.className = 'touch-checklist-grid';
 
               var steps = [
-                { id: 'helmet', text: '1. Guardar Casco', done: false },
-                { id: 'boots', text: '2. Guardar Botas', done: false },
-                { id: 'phone', text: '3. Silenciar y Guardar Celular', done: false },
-                { id: 'locker', text: '4. Cerrar Candado', done: false }
+                { id: 'helmet', text: 'Guardar casco en el casillero', done: false },
+                { id: 'trapGroup', trap: true, text: 'Dejar el grupo de obra con sonido por si el residente escribe esta noche', warn: 'Trampa: permanecer atento al grupo laboral en tu descanso impide recuperarte y vulnera la Ley 2460.' },
+                { id: 'boots', text: 'Guardar botas de seguridad', done: false },
+                { id: 'phone', text: 'Silenciar notificaciones laborales y guardar celular', done: false },
+                { id: 'trapPlan', trap: true, text: 'Llevar las planillas del turno a casa para adelantarlas mientras ceno', warn: 'Trampa: llevarte pendientes a la cena mantiene la sobrecarga mental activa toda la noche.' },
+                { id: 'locker', text: 'Cerrar candado del casillero', done: false }
               ];
 
+              var realSteps = steps.filter(function (s) { return !s.trap; });
               var lockerBusy = false;
-              var lockerButtons = [];
-              function refreshLockerButtons() {
-                lockerButtons.forEach(function (button, index) {
-                  button.disabled = lockerBusy || steps[index].done || (index > 0 && !steps[index - 1].done);
-                });
-              }
+
               steps.forEach(function (st) {
                 var card = document.createElement('button');
                 card.type = 'button';
@@ -4717,8 +4799,19 @@
                 ].join('');
 
                 card.addEventListener('click', function () {
-                  if (!self.stationActive || st.done || lockerBusy || card.disabled) return;
-                  lockerBusy = true; refreshLockerButtons();
+                  if (!self.stationActive || st.done || lockerBusy) return;
+                  if (st.trap) {
+                    card.classList.add('trap-error');
+                    SoundEngine.playTone(190, 'sawtooth', 0.14, 0.14);
+                    self.showTrapFeedback(st.warn);
+                    return;
+                  }
+                  if (st.id === 'locker' && !realSteps.slice(0, 3).every(function (s) { return s.done; })) {
+                    self.showTrapFeedback('Primero guarda tu casco, tus botas y silencia el celular antes de cerrar el candado.');
+                    SoundEngine.playTone(220, 'sine', 0.1, 0.12);
+                    return;
+                  }
+                  lockerBusy = true;
                   card.setAttribute('aria-busy', 'true');
                   card.querySelector('.step-text-title').textContent = { helmet: 'Guardando el casco…', boots: 'Guardando las botas…', phone: 'Silenciando y guardando…', locker: 'Cerrando el gabinete…' }[st.id];
                   Santuario3DEngine.animateLockerStep(st.id, function () {
@@ -4726,9 +4819,8 @@
                     card.removeAttribute('aria-busy');
                     card.classList.add('completed');
                     card.querySelector('.step-text-title').textContent = st.text;
-                    refreshLockerButtons();
                     SoundEngine.playSuccess();
-                    if (steps.every(function (s) { return s.done; })) {
+                    if (realSteps.every(function (s) { return s.done; })) {
                       self.stationActive = false;
                       self.score += data.scoreAdd;
                       self.vitalBattery = data.batteryTarget;
@@ -4742,23 +4834,25 @@
                   });
                 });
 
-                lockerButtons.push(card);
                 grid.appendChild(card);
               });
-              refreshLockerButtons();
               zone.appendChild(grid);
             }
           }
           else if (stationNum === 4) {
-            // Estación 4: Ritual de Higiene del Sueño en la Habitación 3D
+            // Estación 4: Ritual de Higiene del Sueño con 2 trampas tentadoras
             var grid = document.createElement('div');
             grid.className = 'touch-checklist-grid';
 
             var steps = [
-              { id: 'blueLight', text: '1. Apagar Celular (Luz Azul)', done: false },
-              { id: 'curtains', text: '2. Cerrar Cortinas', done: false },
-              { id: 'lamp', text: '3. Apagar Lámpara de Noche', done: false }
+              { id: 'blueLight', text: 'Apagar celular y alejar la luz azul', done: false },
+              { id: 'trapNightMode', trap: true, text: 'Poner el celular en "modo nocturno" y ver videos 20 minutos para que me dé sueño', warn: 'Trampa: aunque tenga filtro cálido, el estímulo de redes y videos mantiene el cerebro despierto y frena la melatonina.' },
+              { id: 'curtains', text: 'Cerrar cortinas para oscuridad total', done: false },
+              { id: 'trapTv', trap: true, text: 'Dejar el televisor encendido en volumen bajo como ruido de fondo', warn: 'Trampa: la luz intermitente y las voces del televisor fragmentan el sueño profundo reparador.' },
+              { id: 'lamp', text: 'Apagar lámpara de noche', done: false }
             ];
+
+            var realSleepSteps = steps.filter(function (s) { return !s.trap; });
 
             steps.forEach(function (st) {
               var card = document.createElement('button');
@@ -4771,6 +4865,12 @@
 
               card.addEventListener('click', function () {
                 if (!self.stationActive || st.done) return;
+                if (st.trap) {
+                  card.classList.add('trap-error');
+                  SoundEngine.playTone(190, 'sawtooth', 0.14, 0.14);
+                  self.showTrapFeedback(st.warn);
+                  return;
+                }
                 st.done = true;
                 card.classList.add('completed');
 
@@ -4786,7 +4886,7 @@
                   SoundEngine.playLightSwitch();
                 }
 
-                var allCompleted = steps.every(function (s) { return s.done; });
+                var allCompleted = realSleepSteps.every(function (s) { return s.done; });
                 if (allCompleted) {
                   self.stationActive = false;
                   self.score += data.scoreAdd;
@@ -4806,6 +4906,13 @@
             });
 
             zone.appendChild(grid);
+          }
+        },
+
+        showTrapFeedback: function (text) {
+          if (this.dom.stationFeedbackInline) {
+            this.dom.stationFeedbackInline.textContent = text;
+            this.dom.stationFeedbackInline.className = 'station-feedback-inline active warning';
           }
         },
 
