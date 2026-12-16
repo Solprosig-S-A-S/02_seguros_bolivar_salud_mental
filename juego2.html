@@ -3099,10 +3099,10 @@
          4. CONTROLADOR NARRATIVO: LAS 10 SITUACIONES DE DECISIÓN
          ------------------------------------------------------------------ */
       var RoundBriefs = [
-        { situation: 'Residente y maestro dan órdenes distintas. El mixer espera.', choices: ['Seguir al maestro para evitar el conflicto.', 'Pausar, revisar planos y unificar la orden.', 'Dejar que el operador elija dónde descargar.'] },
-        { situation: 'El viento sacude la carga. El trabajador de abajo mira el celular y te presionan para seguir.', choices: ['Detener, evacuar y asegurar la carga.', 'Jalar las manilas contra el viento.', 'Seguir bajando y esperar a que calme.'] },
-        { situation: 'Es hora de salir. El borde a 18 m quedó abierto.', choices: ['Dejarlo abierto y salir a tiempo.', 'Gritar y castigar con horas extra.', 'Delimitar el borde y registrar el relevo.'] },
-        { situation: 'El pasillo de evacuación está lleno de escombros.', choices: ['Dejarlo así y quejarme del otro turno.', 'Organizar al equipo y despejar la ruta.', 'Tirar los escombros al foso del ascensor.'] }
+        { situation: 'Residente y maestro dan órdenes distintas. El mixer espera.', choices: ['Iniciar la mitad del vaciado en la placa sur mientras se consulta al residente.', 'Pausar, revisar planos y unificar la orden.', 'Pedir al operador descargar lento en columna norte y ajustar luego en bitácora.'] },
+        { situation: 'El viento sacude la carga. El trabajador de abajo mira el celular y te presionan para seguir.', choices: ['Detener, evacuar y asegurar la carga.', 'Avisar al trabajador para que se aparte y bajar despacio con vientos.', 'Sostener la carga suspendida arriba hasta que pase la ráfaga.'] },
+        { situation: 'Es hora de salir. El borde a 18 m quedó abierto.', choices: ['Avisar por el grupo de WhatsApp al turno noche para que entren con precaución.', 'Dejar un cono provisional en el acceso y programar la baranda a primera hora.', 'Delimitar el borde y registrar el relevo.'] },
+        { situation: 'El pasillo de evacuación está lleno de escombros.', choices: ['Abrir una trocha angosta al centro para salir rápido y reportar al otro turno.', 'Organizar al equipo y despejar la ruta.', 'Reubicar los escombros junto a la salida alterna mientras llega aseo.'] }
       ];
 
       var GameApp = {
@@ -3127,7 +3127,7 @@
             choices: [
               {
                 letter: 'A',
-                title: 'Fundir la placa sur para no confrontar al Maestro',
+                title: 'Autorizar medio vaciado en la placa sur para no perder el concreto mientras el residente confirma',
                 correct: false
               },
               {
@@ -3137,7 +3137,7 @@
               },
               {
                 letter: 'C',
-                title: 'Dejar que el operador del mixer descargue donde él prefiera',
+                title: 'Seguir la jerarquía del residente de inmediato y pedir al maestro que ajuste su frente después',
                 correct: false
               }
             ]
@@ -3155,17 +3155,17 @@
             choices: [
               {
                 letter: 'A',
-                title: '¡Detener el izaje ya mismo, evacuar el área y apoyar la carga en el suelo!',
+                title: 'Detener el izaje de inmediato, evacuar el área y apoyar la carga en el suelo de forma segura',
                 correct: true
               },
               {
                 letter: 'B',
-                title: 'Ordenar a los ayudantes jalar las manilas para forzar el anclaje contra el viento',
+                title: 'Pedir al trabajador que se aparte del radio y bajar la formaleta muy despacio con vientos guía',
                 correct: false
               },
               {
                 letter: 'C',
-                title: 'Continuar bajando la carga confiando en que el viento calmará pronto',
+                title: 'Mantener la formaleta suspendida arriba sin moverla unos minutos hasta que baje la ráfaga de viento',
                 correct: false
               }
             ]
@@ -3183,12 +3183,12 @@
             choices: [
               {
                 letter: 'A',
-                title: 'Dejar el borde abierto y apagar las luces para salir a la hora exacta',
+                title: 'Enviar alerta urgente con foto al chat del turno noche para que no se acerquen al borde al entrar',
                 correct: false
               },
               {
                 letter: 'B',
-                title: 'Gritarle a la cuadrilla y obligarlos a quedarse horas extra de castigo',
+                title: 'Colocar dos conos rápidos en la esquina y dejar nota en portería para instalar la baranda a las 6:00 AM',
                 correct: false
               },
               {
@@ -3211,7 +3211,7 @@
             choices: [
               {
                 letter: 'A',
-                title: 'Dejar el pasillo bloqueado y radicar una queja contra el relevo',
+                title: 'Abrir un paso angosto por el centro en dos minutos para salir a tiempo y reportar al turno anterior',
                 correct: false
               },
               {
@@ -3221,7 +3221,7 @@
               },
               {
                 letter: 'C',
-                title: 'Tirar los escombros al foso del ascensor para despejar el paso a la fuerza',
+                title: 'Correr los escombros hacia el costado de la escalera auxiliar mientras mañana llega la cuadrilla de aseo',
                 correct: false
               }
             ]
@@ -3238,7 +3238,7 @@
   "choices": [
     {
       "letter": "A",
-      "title": "Pido al conductor que toque la bocina y continúe despacio. Mantengo el paso de la cuadrilla para no retrasar ninguno de los trabajos.",
+      "title": "Autorizo paso lento del montacargas con bocina y luces intermitentes mientras la cuadrilla camina pegada al borde del carril.",
       "correct": false
     },
     {
@@ -3248,7 +3248,7 @@
     },
     {
       "letter": "C",
-      "title": "Envío a un ayudante a caminar delante del vehículo mientras los demás siguen cruzando por el mismo lugar.",
+      "title": "Asigno un paletero improvisado para que los trabajadores crucen de a uno mientras el montacargas avanza despacio sin frenar la entrega.",
       "correct": false
     }
   ]
@@ -3270,12 +3270,12 @@
     },
     {
       "letter": "B",
-      "title": "Autorizo un paquete más porque el camión está esperando. Después reorganizamos todo cuando termine la descarga.",
+      "title": "Autorizo apoyar el paquete en el lado contrario para contrapesar la inclinación y reorganizar la pila apenas se retire el camión.",
       "correct": false
     },
     {
       "letter": "C",
-      "title": "Pido a dos ayudantes que sostengan la pila mientras se deja el paquete y luego buscamos cómo acomodarla.",
+      "title": "Pido calzar con cuñas de madera la base desplazada y bajar el paquete suavemente para no generar cobro por espera del proveedor.",
       "correct": false
     }
   ]
@@ -3292,12 +3292,12 @@
   "choices": [
     {
       "letter": "A",
-      "title": "Le digo que se quede en el centro de la plataforma y termine rápido. Revisaremos el movimiento cuando baje.",
+      "title": "Pido verificar los frenos de las ruedas desde abajo y permitir que terminen los últimos cinco minutos trabajando desde el centro de la plataforma.",
       "correct": false
     },
     {
       "letter": "B",
-      "title": "Pido que un compañero sostenga la estructura desde abajo para que no se desplace mientras terminan.",
+      "title": "Ordeno colocar cuñas en las ruedas y que un compañero vigile la base mientras completan el remate para evitar volver a armar el acceso.",
       "correct": false
     },
     {
@@ -3319,7 +3319,7 @@
   "choices": [
     {
       "letter": "A",
-      "title": "Pido que orienten las chispas hacia otro lado y continúen. Dejamos el retiro de residuos para el final.",
+      "title": "Pido humedecer las cajas cercanas y cambiar el ángulo del corte para terminar la pieza en curso antes de retirar los residuos.",
       "correct": false
     },
     {
@@ -3329,7 +3329,7 @@
     },
     {
       "letter": "C",
-      "title": "Dejo a un ayudante mirando las cajas para que avise si empiezan a humear, mientras el corte continúa.",
+      "title": "Ubico un extintor y a un vigía junto a los residuos para reaccionar de inmediato si aparece humo, y así no frenar la entrega.",
       "correct": false
     }
   ]
@@ -3351,12 +3351,12 @@
     },
     {
       "letter": "B",
-      "title": "Pido que un trabajador baje a mirar rápido mientras otro observa desde arriba y avisa si se mueve la tierra.",
+      "title": "Autorizo una inspección breve de dos minutos con línea de vida y vigía en superficie para medir las grietas antes de frenar la instalación.",
       "correct": false
     },
     {
       "letter": "C",
-      "title": "Dejo continuar la instalación y pido que alejen el material después, cuando se desocupe el equipo de transporte.",
+      "title": "Pido retirar primero parte del material pesado del borde mientras el equipo continúa la instalación al fondo de la zanja.",
       "correct": false
     }
   ]
@@ -3373,12 +3373,12 @@
   "choices": [
     {
       "letter": "A",
-      "title": "Autorizo retirar algunos puntales para resolver la urgencia. Si el tablero no se mueve, podrán quitar los demás.",
+      "title": "Autorizo retirar solo puntales alternados que no muestran carga visible para apoyar a la otra cuadrilla mientras llega el visto bueno.",
       "correct": false
     },
     {
       "letter": "B",
-      "title": "Pido retirar los apoyos de un extremo mientras llamo al responsable. Así adelantamos tiempo mientras confirma.",
+      "title": "Permito aflojar únicamente los puntales de un extremo bajo observación directa mientras llamo al responsable técnico para confirmar.",
       "correct": false
     },
     {
